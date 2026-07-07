@@ -75,6 +75,10 @@ def test_finish_unknown_task_id_returns_false():
     assert result is False
 
 
+def test_task_store_annotations_are_safe_when_class_has_list_method():
+    assert TaskStore.finish.__annotations__["results"] == "list[dict]"
+
+
 def test_list_tasks_omits_results_and_texts():
     store = TaskStore()
     store.create(["sensitive submitted text"])

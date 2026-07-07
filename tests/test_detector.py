@@ -88,6 +88,18 @@ def test_select_model_name_routes_en_to_english_model():
     assert select_model_name("en", settings) == "chatgpt-detector-roberta"
 
 
+def test_select_model_name_returns_basename_for_local_model_path():
+    settings = Settings.from_env(
+        {
+            "TEXT_DETECT_ZH_MODEL": "/data/huggingface_models/chatgpt-detector-roberta-chinese",
+            "TEXT_DETECT_EN_MODEL": "/data/huggingface_models/chatgpt-detector-roberta",
+        }
+    )
+
+    assert select_model_name("zh", settings) == "chatgpt-detector-roberta-chinese"
+    assert select_model_name("en", settings) == "chatgpt-detector-roberta"
+
+
 def test_stub_detector_implements_detector_protocol_and_uses_model_selection():
     detector = StubTextDetector(Settings.from_env({}))
 
@@ -185,5 +197,5 @@ def test_model_detector_maps_configured_real_label_to_detector_result():
     assert result == DetectorResult(
         is_real=True,
         confidence=0.8,
-        model_used="D:/models/en",
+        model_used="en",
     )

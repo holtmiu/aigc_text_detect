@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from pathlib import PurePath
 from typing import Any
 from typing import Protocol, runtime_checkable
 
@@ -21,8 +22,13 @@ class TextDetector(Protocol):
 
 def select_model_name(language: Language, runtime_settings: Settings) -> str:
     if language == "zh":
-        return runtime_settings.zh_model_name
-    return runtime_settings.en_model_name
+        return display_model_name(runtime_settings.zh_model_name)
+    return display_model_name(runtime_settings.en_model_name)
+
+
+def display_model_name(model_name_or_path: str) -> str:
+    normalized = model_name_or_path.rstrip("/\\")
+    return PurePath(normalized).name or normalized
 
 
 class StubTextDetector:
@@ -174,7 +180,7 @@ class ModelDetector:
         return DetectorResult(
             is_real=label == self._settings.real_label,
             confidence=confidence,
-            model_used=loaded.model_name,
+            model_used=display_model_name(loaded.model_name),
         )
 
 

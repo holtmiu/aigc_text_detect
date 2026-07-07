@@ -10,6 +10,8 @@ def test_settings_use_documented_defaults():
     assert settings.model_cache_dir is None
     assert settings.device == "auto"
     assert settings.local_files_only is False
+    assert settings.backend == "stub"
+    assert settings.real_label == "LABEL_0"
     assert settings.min_text_chars == 20
     assert settings.max_text_chars == 5000
 
@@ -22,6 +24,8 @@ def test_settings_can_be_overridden_by_environment():
             "TEXT_DETECT_MODEL_CACHE_DIR": "D:/hf-cache",
             "TEXT_DETECT_DEVICE": "cpu",
             "TEXT_DETECT_LOCAL_FILES_ONLY": "true",
+            "TEXT_DETECT_BACKEND": "model",
+            "TEXT_DETECT_REAL_LABEL": "LABEL_1",
             "TEXT_DETECT_MIN_CHARS": "8",
             "TEXT_DETECT_MAX_CHARS": "1200",
         }
@@ -32,6 +36,8 @@ def test_settings_can_be_overridden_by_environment():
     assert settings.model_cache_dir == "D:/hf-cache"
     assert settings.device == "cpu"
     assert settings.local_files_only is True
+    assert settings.backend == "model"
+    assert settings.real_label == "LABEL_1"
     assert settings.min_text_chars == 8
     assert settings.max_text_chars == 1200
 

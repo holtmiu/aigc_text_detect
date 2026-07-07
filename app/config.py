@@ -10,6 +10,8 @@ class Settings(BaseModel):
     model_cache_dir: str | None = None
     device: str = "auto"
     local_files_only: bool = False
+    backend: str = "stub"
+    real_label: str = "LABEL_0"
     min_text_chars: int = 20
     max_text_chars: int = 5000
 
@@ -22,6 +24,8 @@ class Settings(BaseModel):
             model_cache_dir=source.get("TEXT_DETECT_MODEL_CACHE_DIR") or None,
             device=source.get("TEXT_DETECT_DEVICE", cls.model_fields["device"].default),
             local_files_only=_parse_bool(source.get("TEXT_DETECT_LOCAL_FILES_ONLY", "false")),
+            backend=source.get("TEXT_DETECT_BACKEND", cls.model_fields["backend"].default).strip().lower(),
+            real_label=source.get("TEXT_DETECT_REAL_LABEL", cls.model_fields["real_label"].default),
             min_text_chars=_parse_int(
                 source,
                 "TEXT_DETECT_MIN_CHARS",

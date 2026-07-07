@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.config import Settings, settings as default_settings
-from app.detector import StubTextDetector, TextDetector
+from app.detector import ModelDetector, StubTextDetector, TextDetector
 from app.language import detect_language
 from app.task_store import TaskStore
 
@@ -17,7 +17,7 @@ def create_app(
     runtime_settings = settings or default_settings
     app = FastAPI(title="AIGC Text Detection API")
     app.state.settings = runtime_settings
-    app.state.detector = detector or StubTextDetector(runtime_settings)
+    app.state.detector = detector or _create_detector(runtime_settings)
     app.state.store = store or TaskStore()
 
     @app.post("/detect/text/create")
@@ -49,6 +49,14 @@ def create_app(
         return request.app.state.store.list()
 
     return app
+
+
+def _create_detector(runtime_settings: Settings) -> TextDetector:
+    if runtime_settings.backend == "stub":
+        return StubTextDetector(runtime_settings)
+    if runtime_settings.backend == "model":
+        return ModelDetector(runtime_settings)
+    raise ValueError(f"Unsupported TEXT_DETECT_BACKEND: {runtime_settings.backend}")
 
 
 def _validate_texts_payload(payload: dict[str, Any]) -> str | None:

@@ -1,7 +1,8 @@
 from fastapi.testclient import TestClient
+import pytest
 
 from app.config import Settings
-from app.detector import FakeTextDetector
+from app.detector import FakeTextDetector, StubTextDetector
 from app.main import create_app
 
 
@@ -116,6 +117,32 @@ def test_detector_exception_marks_task_failed_instead_of_leaking_500():
     task = client.get(f"/detect/text?id={task_id}").json()
     assert task["status"] == "failed"
     assert task["results"] == [{"index": 0, "status": "failed", "error": "model unavailable"}]
+
+
+def test_create_app_selects_detector_from_backend_setting(monkeypatch):
+    created_settings = []
+
+    class NoLoadModelDetector:
+        def __init__(self, runtime_settings):
+            created_settings.append(runtime_settings)
+
+        def predict(self, text: str, language: str):
+            raise AssertionError("not used")
+
+    monkeypatch.setattr("app.main.ModelDetector", NoLoadModelDetector)
+
+    stub_app = create_app(settings=Settings.from_env({"TEXT_DETECT_BACKEND": "stub"}))
+    model_settings = Settings.from_env({"TEXT_DETECT_BACKEND": "model"})
+    model_app = create_app(settings=model_settings)
+
+    assert isinstance(stub_app.state.detector, StubTextDetector)
+    assert isinstance(model_app.state.detector, NoLoadModelDetector)
+    assert created_settings == [model_settings]
+
+
+def test_create_app_rejects_unknown_backend():
+    with pytest.raises(ValueError, match="Unsupported TEXT_DETECT_BACKEND"):
+        create_app(settings=Settings.from_env({"TEXT_DETECT_BACKEND": "unknown"}))
 
 
 def test_list_text_tasks_returns_task_summaries_without_raw_texts():
